@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pause | Press Pause Before You Apply</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#0F766E"/><rect x="12" y="10" width="4" height="16" rx="2" fill="white"/><rect x="20" y="10" width="4" height="16" rx="2" fill="white" fill-opacity="0.7"/></svg>
+      <h1>Pause</h1><span class="badge">STATELESS &middot; ZERO DATA STORED</span>
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn" id="sampleBtn">Load Sample CV &amp; JD</button><button class="btn" id="themeBtn">Dark Mode</button></div>
+  </header>
+  <section class="hero">
+    <h2>Press pause before you apply. Audit ATS fit and prune irrelevant experience.</h2>
+    <p>Deterministic glass-box compatibility scoring: separates required vs. preferred skills, checks ATS structural hygiene, and flags off-target experience bullets to remove.</p>
+  </section>
+  <div class="io-grid">
+    <div class="card"><div class="lbl-row"><span class="lbl">1. Your CV / Resume</span><label class="btn" style="padding:5px 11px;font-size:12px">Upload PDF/DOCX<input type="file" id="fileIn" accept=".pdf,.docx,.txt" style="display:none"></label></div><textarea id="cvBox" placeholder="Paste your CV text or upload a .pdf / .docx file above..."></textarea></div>
+    <div class="card"><div class="lbl-row"><span class="lbl">2. Target Job Description</span></div><textarea id="jdBox" placeholder="Paste the target job description including required and preferred qualifications..."></textarea></div>
+  </div>
+  <div class="actions"><button class="btn btn-primary" id="runBtn">Run ATS &amp; Relevance Audit</button></div>
+  <div id="results" style="display:none">
+    <div class="score-grid">
+      <div class="card"><span class="lbl">Overall Compatibility</span><div class="big-num" id="sOverall">0%</div></div>
+      <div class="card"><span class="lbl">Skill Coverage (45%)</span><div class="sub-num" id="sSkill">0%</div></div>
+      <div class="card"><span class="lbl">Domain Similarity (30%)</span><div class="sub-num" id="sSem">0%</div></div>
+      <div class="card"><span class="lbl">Impact Density (15%)</span><div class="sub-num" id="sImp">0%</div></div>
+      <div class="card"><span class="lbl">ATS Hygiene (10%)</span><div class="sub-num" id="sAts">0%</div></div>
+    </div>
+    <div class="two-col">
+      <div class="card"><h3 style="margin-top:0">Skill Gap Breakdown</h3><span class="lbl">Matched Required Skills</span><div class="tag-row" id="mReq"></div><span class="lbl">Missing Required Skills</span><div class="tag-row" id="missReq"></div><span class="lbl">Missing Preferred (Bonus) Skills</span><div class="tag-row" id="missPref"></div></div>
+      <div class="card"><h3 style="margin-top:0">ATS Structural Hygiene Checks</h3><div id="atsList"></div></div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">Bullet-Level Relevance &amp; Pruning Recommendations</h3><p style="color:var(--mute);font-size:14px" id="pruneSub"></p><div id="bulletList"></div></div>
+  </div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

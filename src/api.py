@@ -1,4 +1,17 @@
+
 from pathlib import Path
+def _find_web_dir() -> Path:
+    here = Path(__file__).resolve().parent
+    for cand in (here.parent / "web", here / "web", Path.cwd() / "web"):
+        if (cand / "index.html").exists():
+            return cand
+    return here.parent / "web"
+
+WEB_DIR = _find_web_dir()
+
+from pathlib import Path
+
+WEB_DIR = _find_web_dir()
 """Stateless FastAPI server for Pause ATS & Resume Relevance Auditor."""
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
