@@ -1,13 +1,12 @@
 """Domain skill aliases, ATS section headers, and impact verb rules for Pause.
 
-Why centralise these dictionaries?
-When a recruiter or candidate inspects a compatibility score, every point must be
-traceable to an explicit rule rather than an opaque model weight. Mapping shorthand
-like Postgres or K8s to canonical tokens prevents false-negative skill gaps.
+Centralising these dictionaries keeps the scoring engine deterministic and
+traceable to explicit terms. Industry shorthand maps to canonical names so
+candidates are not penalised for standard abbreviations.
 """
 
 import re
-from typing import Dict, Pattern
+from typing import Dict, Pattern, Set
 
 SKILL_ALIASES: Dict[str, str] = {
     "python": "Python",
@@ -66,6 +65,7 @@ SKILL_ALIASES: Dict[str, str] = {
     "tableau": "Tableau",
     "excel": "Excel",
     "rest api": "REST APIs",
+    "rest apis": "REST APIs",
     "restful": "REST APIs",
     "graphql": "GraphQL",
     "etl": "ETL Pipelines",
@@ -91,14 +91,39 @@ STANDARD_SECTION_HEADERS = {
     "education", "skills", "technical skills", "summary", "certifications",
 }
 
+# These are also everyday words, so capitalisation has to match.
+# Known limitations:
+# - Sentence-initial "Go" or "Excel" can still false-match.
+# - Words like "react", "spark", and "flask" can still match ordinary English prose.
+# - Middle initials such as "John R. Smith" will match as R.
+CASE_SENSITIVE = {"r": "R", "go": "Go", "excel": "Excel"}
+
+
 def build_skill_patterns() -> Dict[str, Pattern[str]]:
-    """Compile boundary-safe regular expressions for all canonical skill aliases."""
+    """Compile one bounded regex for each skill alias."""
     compiled: Dict[str, Pattern[str]] = {}
-    for raw_alias in sorted(SKILL_ALIASES.keys(), key=len, reverse=True):
-        escaped = re.escape(raw_alias)
-        # Enforce uppercase R so common English prose does not trigger false matches
-        flags = 0 if raw_alias == "r" else re.IGNORECASE
-        token = "R" if raw_alias == "r" else escaped
-        pattern_str = r"(?<![A-Za-z0-9_+#.])" + token + r"(?![A-Za-z0-9_+#.])"
-        compiled[raw_alias] = re.compile(pattern_str, flags)
+    for alias in SKILL_ALIASES:
+        exact = CASE_SENSITIVE.get(alias)
+        token = re.escape(exact or alias)
+        flags = 0 if exact else re.IGNORECASE
+        # A full stop may end a sentence, but not sit inside a name
+        pattern = (
+            r"(?<![A-Za-z0-9_+#.&])"
+            + token
+            + r"(?![A-Za-z0-9_+#&]|\.[A-Za-z0-9])"
+        )
+        compiled[alias] = re.compile(pattern, flags)
     return compiled
+
+
+SKILL_PATTERNS = build_skill_patterns()
+
+
+def extract_skills(text: str) -> Set[str]:
+    """Return the canonical names of all skills found in the text."""
+    return {
+        SKILL_ALIASES[alias]
+        for alias, pattern in SKILL_PATTERNS.items()
+        if pattern.search(text)
+    }
+
