@@ -32,7 +32,7 @@ def split_jd_priority(jd_text: str) -> Tuple[Set[str], Set[str]]:
 
 
 def extract_cv_bullets(cv_text: str) -> List[str]:
-    """Extract individual experience and project bullet points from pasted CV text."""
+    """Extract experience and project bullets from pasted CV text (bulleted or plain lines)."""
     bullets: List[str] = []
     for raw_line in cv_text.splitlines():
         line = raw_line.strip()
@@ -42,6 +42,11 @@ def extract_cv_bullets(cv_text: str) -> List[str]:
             cleaned = re.sub(r"^[-*\u2022\u25e6\u25aa]\s+", "", line).strip()
             if len(cleaned.split()) >= 5:
                 bullets.append(cleaned)
+            continue
+        # Also capture unbulleted lines copied from PDF/DOCX that start with an action verb
+        first_word = re.sub(r"[^a-zA-Z]", "", line.split()[0]).lower() if line.split() else ""
+        if first_word in STRONG_ACTION_VERBS and len(line.split()) >= 6:
+            bullets.append(line)
     if not bullets:
         for para in re.split(r"\n{2,}", cv_text):
             cleaned = " ".join(para.split())
