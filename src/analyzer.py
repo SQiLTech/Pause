@@ -17,7 +17,6 @@ from src.taxonomy import (
     extract_skills,
 )
 
-
 def split_jd_priority(jd_text: str) -> Tuple[Set[str], Set[str]]:
     """Separate job description skills into required (1.0x) and preferred (0.5x) tiers."""
     marker = re.search(
@@ -29,7 +28,6 @@ def split_jd_priority(jd_text: str) -> Tuple[Set[str], Set[str]]:
     req_skills = extract_skills(jd_text[: marker.start()])
     pref_skills = extract_skills(jd_text[marker.start() :]) - req_skills
     return req_skills, pref_skills
-
 
 def extract_cv_bullets(cv_text: str) -> List[str]:
     """Extract experience and project bullets from pasted CV text (bulleted or plain lines)."""
@@ -43,8 +41,10 @@ def extract_cv_bullets(cv_text: str) -> List[str]:
             if len(cleaned.split()) >= 5:
                 bullets.append(cleaned)
             continue
-        # Also capture unbulleted lines copied from PDF/DOCX that start with an action verb
-        first_word = re.sub(r"[^a-zA-Z]", "", line.split()[0]).lower() if line.split() else ""
+        # Capture unbulleted lines copied from PDF/DOCX that start with an action verb
+        first_word = (
+            re.sub(r"[^a-zA-Z]", "", line.split()[0]).lower() if line.split() else ""
+        )
         if first_word in STRONG_ACTION_VERBS and len(line.split()) >= 6:
             bullets.append(line)
     if not bullets:
@@ -53,7 +53,6 @@ def extract_cv_bullets(cv_text: str) -> List[str]:
             if len(cleaned.split()) >= 8:
                 bullets.append(cleaned)
     return bullets[:45]
-
 
 def compute_tfidf_similarity(doc_a: str, doc_b: str) -> float:
     """Compute unigram + bigram TF-IDF cosine similarity between two texts (0.0 to 1.0)."""
@@ -66,7 +65,6 @@ def compute_tfidf_similarity(doc_a: str, doc_b: str) -> float:
         return max(0.0, min(1.0, score))
     except ValueError:
         return 0.0
-
 
 def audit_bullets(
     cv_text: str, jd_text: str, jd_skills: Set[str]
@@ -110,7 +108,6 @@ def audit_bullets(
             }
         )
     return audited
-
 
 def audit_ats_hygiene(cv_text: str, bullets: List[str]) -> Dict[str, object]:
     """Audit structural ATS parseability, action-verb openings, and quantified metrics."""
@@ -186,7 +183,6 @@ def audit_ats_hygiene(cv_text: str, bullets: List[str]) -> Dict[str, object]:
         "checks": checks,
     }
 
-
 def analyze_compatibility(cv_text: str, jd_text: str) -> Dict[str, object]:
     """Run full deterministic compatibility, missing-skill, ATS, and bullet-pruning audit."""
     cv_skills = extract_skills(cv_text)
@@ -243,3 +239,4 @@ def analyze_compatibility(cv_text: str, jd_text: str) -> Dict[str, object]:
         "bullets": bullet_audit,
         "prune_count": len(prune_candidates),
     }
+
