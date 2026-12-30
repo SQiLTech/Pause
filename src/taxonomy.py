@@ -77,12 +77,12 @@ SKILL_ALIASES: Dict[str, str] = {
 }
 
 STRONG_ACTION_VERBS = {
-    "architected", "automated", "built", "consolidated", "created", "debugged",
+    "architected", "automated", "built", "collaborated", "consolidated", "created", "debugged",
     "decreased", "deployed", "designed", "developed", "engineered", "eliminated",
     "enhanced", "established", "evaluated", "executed", "extracted", "implemented",
     "improved", "increased", "integrated", "launched", "led", "migrated",
     "modeled", "modelled", "normalised", "normalized", "optimised", "optimized",
-    "orchestrated", "processed", "published", "reduced", "refactored", "scaled",
+    "orchestrated", "performed", "processed", "published", "reduced", "refactored", "scaled",
     "shipped", "streamlined", "structured", "tested", "trained", "validated",
 }
 

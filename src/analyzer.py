@@ -119,7 +119,8 @@ def audit_ats_hygiene(cv_text: str, bullets: List[str]) -> Dict[str, object]:
     has_link = bool(
         re.search(r"(github\.com|linkedin\.com|https?://)", cv_text, re.IGNORECASE)
     )
-    has_tables = "\t" in cv_text or cv_text.count("|") >= 6
+    table_rows = sum(1 for ln in cv_text.splitlines() if ln.count("|") >= 3)
+    has_tables = "\t" in cv_text or table_rows >= 2
 
     verb_hits = 0
     metric_hits = 0
