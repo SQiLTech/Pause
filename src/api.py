@@ -1,3 +1,4 @@
+from pathlib import Path
 """Stateless FastAPI server for Pause ATS & Resume Relevance Auditor."""
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -40,8 +41,8 @@ def run_audit(req: AuditRequest):
         raise HTTPException(status_code=400, detail="Input exceeds 30,000 character limit.")
     return analyze_compatibility(cv, jd)
 
-app.mount("/static", StaticFiles(directory="web"), name="static")
+app.mount("/static", StaticFiles(directory=str(Path(__file__).resolve().parent.parent / "web")), name="static")
 
 @app.get("/")
 def home():
-    return FileResponse("web/index.html")
+    return FileResponse(str(Path(__file__).resolve().parent.parent / "web" / "index.html"))
