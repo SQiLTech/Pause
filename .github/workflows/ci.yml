@@ -16,3 +16,7 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - run: PYTHONPATH=. python -m unittest discover -s tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci && npx tsc --noEmit
